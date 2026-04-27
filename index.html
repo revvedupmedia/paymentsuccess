@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HookCraft Access</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg1: #070914;
+      --bg2: #111827;
+      --cyan: #00ffcc;
+      --purple: #a855f7;
+      --pink: #ff4ecd;
+      --green: #25D366;
+      --text: #ffffff;
+      --muted: #b8bbcc;
+      --card: rgba(255,255,255,.07);
+      --border: rgba(255,255,255,.13);
+    }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(0,255,204,.18), transparent 30%),
+        radial-gradient(circle at 90% 5%, rgba(255,78,205,.18), transparent 28%),
+        radial-gradient(circle at 50% 100%, rgba(168,85,247,.18), transparent 35%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px;
+      overflow-x: hidden;
+    }
+
+    .bg-orb {
+      position: fixed;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: .28;
+      pointer-events: none;
+      animation: floatOrb 8s ease-in-out infinite alternate;
+    }
+    .orb-1 { background: var(--cyan); top: 10%; left: -90px; }
+    .orb-2 { background: var(--pink); bottom: 5%; right: -90px; animation-delay: 1.2s; }
+
+    @keyframes floatOrb {
+      from { transform: translate3d(0,0,0) scale(1); }
+      to { transform: translate3d(30px,-20px,0) scale(1.08); }
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: auto;
+      animation: pageIn .55s ease-out both;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.38);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,.08), transparent);
+      transform: translateX(-120%);
+      animation: shimmer 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmer {
+      0%, 45% { transform: translateX(-120%); }
+      70%, 100% { transform: translateX(120%); }
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: var(--cyan);
+      background: rgba(0,255,204,.1);
+      border: 1px solid rgba(0,255,204,.25);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .device {
+      color: #d5d8e8;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    h1 {
+      font-size: clamp(34px, 7vw, 60px);
+      line-height: 1;
+      margin: 0 0 14px;
+      letter-spacing: -1.7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .grad {
+      background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub {
+      color: #c7c9d8;
+      font-size: 17px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .email-box {
+      position: relative;
+      z-index: 1;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      padding: 18px;
+      margin: 20px 0;
+      animation: popIn .55s ease-out both;
+      animation-delay: .08s;
+    }
+
+    .email-box label {
+      display: block;
+      font-size: 13px;
+      color: var(--cyan);
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: .3px;
+    }
+
+    .email-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus {
+      border-color: rgba(0,255,204,.55);
+      box-shadow: 0 0 0 4px rgba(0,255,204,.08);
+    }
+
+    .steps {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step {
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 20px;
+      padding: 18px;
+      animation: popIn .55s ease-out both;
+    }
+    .step:nth-child(1) { animation-delay: .12s; }
+    .step:nth-child(2) { animation-delay: .2s; }
+    .step:nth-child(3) { animation-delay: .28s; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .step strong { display: block; font-size: 16px; margin-bottom: 6px; }
+    .step p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+    .btns {
+      display: grid;
+      gap: 12px;
+      margin: 26px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-weight: 900;
+      font-size: 15px;
+      transition: .2s ease;
+      color: #fff;
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.01); }
+    .btn:active { transform: scale(.98); }
+
+    .primary {
+      color: #061018;
+      background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
+      box-shadow: 0 14px 32px rgba(168,85,247,.25);
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 14px 32px rgba(168,85,247,.22); }
+      50% { box-shadow: 0 18px 46px rgba(0,255,204,.24); }
+    }
+
+    .whatsapp { background: var(--green); box-shadow: 0 14px 32px rgba(37,211,102,.22); }
+    .secondary {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mini {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.1);
+      transition: .2s ease;
+    }
+    .mini:hover { transform: translateY(-3px); border-color: rgba(0,255,204,.25); }
+    .mini small { color: var(--cyan); font-weight: 900; letter-spacing: .5px; }
+    .mini h3 { margin: 8px 0 6px; font-size: 19px; }
+    .mini p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .note {
+      margin-top: 22px;
+      color: #aeb2c6;
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #8e93a8;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      background: rgba(0,0,0,.75);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.13);
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      transition: .25s ease;
+      z-index: 99;
+      backdrop-filter: blur(12px);
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 18px 12px; }
+      .card { padding: 22px; border-radius: 24px; }
+      .grid { grid-template-columns: 1fr; }
+      .topline { flex-direction: column; align-items: flex-start; }
+      .email-row { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="topline">
+        <div class="badge">✅ Payment received · Access setup</div>
+        <div class="device" id="deviceLabel">Detecting device...</div>
+      </div>
+
+      <h1>Welcome to <span class="grad">HookCraft</span></h1>
+      <p class="sub">
+        Thank you for your purchase. Login using Gmail, then send your email through WhatsApp so your access can be activated.
+      </p>
+
+      <div class="email-box">
+        <label for="emailInput">Your Gmail / login email</label>
+        <div class="email-row">
+          <input id="emailInput" type="email" placeholder="example@gmail.com" autocomplete="email" />
+          <button class="btn whatsapp" id="sendEmailBtn" type="button">Send Email</button>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <strong>1. Login using your Gmail</strong>
+          <p>Open the login page and sign in using the same Gmail you want to use for access.</p>
+        </div>
+
+        <div class="step">
+          <strong>2. Send your email to WhatsApp</strong>
+          <p>Use the button above or below. Your email will be auto-filled if you type it first.</p>
+        </div>
+
+        <div class="step">
+          <strong>3. Wait for activation</strong>
+          <p>Once activated, you can access HookCraft v2 and VideoGen inside the website.</p>
+        </div>
+      </div>
+
+      <div class="btns">
+        <a class="btn primary" href="https://hookcraft.net/auth" target="_blank" rel="noopener">
+          🔐 Login to HookCraft
+        </a>
+
+        <button class="btn whatsapp" id="whatsappMainBtn" type="button">
+          💬 Send Email via WhatsApp
+        </button>
+
+        <a class="btn secondary" href="https://chat.whatsapp.com/DMG2uNYRSdhLdBeeX9XJol" target="_blank" rel="noopener">
+          🚀 Join Private Support Group
+        </a>
+      </div>
+
+      <div class="grid">
+        <div class="mini">
+          <small>INCLUDED</small>
+          <h3>✍️ HookCraft v2</h3>
+          <p>Lifetime access for hook, post, and caption generation.</p>
+        </div>
+
+        <div class="mini">
+          <small>CREDIT-BASED</small>
+          <h3>🎬 VideoGen</h3>
+          <p>Generate product videos using credits inside the app.</p>
+        </div>
+
+        <div class="mini">
+          <small>NOTE</small>
+          <h3>📸 AffiSnap v2</h3>
+          <p>AffiSnap v2 inside the app uses a credit system.</p>
+        </div>
+
+        <div class="mini">
+          <small>BONUS</small>
+          <h3>🎁 AffiSnap V1</h3>
+          <p>Free lifetime image generator access below.</p>
+        </div>
+      </div>
+
+      <div class="btns">
+        <a class="btn secondary" href="https://aistudio.google.com/apps/0e16f718-b700-4651-b039-e5f37d9ec349?fullscreenApplet=true&showPreview=true" target="_blank" rel="noopener">
+          📸 Open AffiSnap V1
+        </a>
+      </div>
+
+      <p class="note">
+        Tip: Generate 3–5 hooks, pick the strongest one, then post. AI is not always perfect, so try generating 2–3 times and choose the best result.
+      </p>
+    </div>
+
+    <div class="footer">
+      RevvedUp Media · AI tools for creators and affiliates
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Opening WhatsApp...</div>
+
+  <script>
+    const PHONE = "601111071083";
+    const emailInput = document.getElementById("emailInput");
+    const toast = document.getElementById("toast");
+    const deviceLabel = document.getElementById("deviceLabel");
+
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    }
+
+    function setDeviceLabel() {
+      const isMobile = isMobileDevice();
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      if (isMobile && isStandalone) deviceLabel.textContent = "Mobile PWA detected";
+      else if (isMobile) deviceLabel.textContent = "Mobile device detected";
+      else deviceLabel.textContent = "Desktop device detected";
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function getEmailFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("email") || params.get("customer_email") || "";
+    }
+
+    function buildWhatsappUrl() {
+      const email = emailInput.value.trim();
+      const message = email
+        ? `Hi, I have completed payment. My email is: ${email}`
+        : "Hi, I have completed payment. My email is: ";
+      return `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
+    }
+
+    function openWhatsapp() {
+      const url = buildWhatsappUrl();
+      if (!emailInput.value.trim()) {
+        showToast("Please type your email first.");
+        emailInput.focus();
+        return;
+      }
+
+      showToast(isMobileDevice() ? "Opening WhatsApp..." : "Opening WhatsApp Web...");
+      setTimeout(() => {
+        window.location.href = url;
+      }, 280);
+    }
+
+    document.getElementById("sendEmailBtn").addEventListener("click", openWhatsapp);
+    document.getElementById("whatsappMainBtn").addEventListener("click", openWhatsapp);
+
+    const urlEmail = getEmailFromUrl();
+    if (urlEmail) emailInput.value = urlEmail;
+
+    setDeviceLabel();
+  </script>
+</body>
+</html>
